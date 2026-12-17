@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: XNU reference observations
+on:
+  push:
+    branches: [fase2/xnu-reference]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and record native XNU observations
+        run: |
+          set -eu
+          uname -m
+          getconf PAGESIZE
+          xcrun clang -O1 -Wall -Wextra tests/xnu-reference/mmap_eof_matrix.c -o /tmp/idroid-mmap-reference
+          xcrun clang -O1 -Wall -Wextra -fobjc-arc -framework Foundation -framework IOSurface tests/xnu-reference/iosurface_reference.m -o /tmp/idroid-iosurface-reference
+          ulimit -c 0
+          cd /tmp
+          ./idroid-mmap-reference
+          ./idroid-iosurface-reference

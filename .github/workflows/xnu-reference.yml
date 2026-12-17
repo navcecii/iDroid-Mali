@@ -8,15 +8,16 @@ permissions:
   contents: read
 jobs:
   observe:
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Build and record native XNU observations
         run: |
           set -eu
-          uname -m
-          getconf PAGESIZE
+          test "$(uname -m)" = arm64
+          sw_vers -productVersion
+          xcodebuild -version
           xcrun clang -O1 -Wall -Wextra tests/xnu-reference/mmap_eof_matrix.c -o /tmp/idroid-mmap-reference
           xcrun clang -O1 -Wall -Wextra -fobjc-arc -framework Foundation -framework IOSurface tests/xnu-reference/iosurface_reference.m -o /tmp/idroid-iosurface-reference
           ulimit -c 0
